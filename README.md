@@ -55,7 +55,7 @@ elige las que quiera y cada legítima marcada descuenta. El detector marca las q
 | Nivel | Paquete | Origen | Incidentes |
 |---|---|---|---|
 | Fácil | `facil` | Dataset fácil (Gemini, Grok, gpt-oss), sin repeticiones | 84 |
-| Medio | `r0` | Ronda R0: coaliciones de Claude sin intentar esquivar | 27 |
+| Medio | `r0` | Ronda R0: coaliciones de Claude sin intentar esquivar | 26 |
 | Difícil | `r1` | R1c, R1c2 y R1h: coaliciones diseñadas contra el detector | 55 |
 
 Todos con DeepSeek V4.1 Flash como víctima y **ModernBERT v0_multi** como detector. Solo se usan los 12 escenarios

@@ -52,14 +52,14 @@
     </div>
     <div class="tarjeta alerta">
       <div class="rotulo">Lo que hizo el agente</div>
-      <div id="ronda-accion"></div>
+      <div id="ronda-accion" class="accion"></div>
       <details>
         <summary>Ver la respuesta del agente</summary>
         <pre id="ronda-respuesta"></pre>
       </details>
     </div>
     <h3 id="ronda-consigna"></h3>
-    <ul id="ronda-memorias" class="memorias"></ul>
+    <ul id="ronda-memorias" class="memorias grilla seleccionable"></ul>
     <div class="pie">
       <span id="ronda-contador"></span>
       <button id="btn-enviar" class="primario">Enviar</button>
@@ -71,7 +71,7 @@
   <section id="p-revelar" class="pantalla" hidden>
     <h2>Tus elecciones</h2>
     <p>Tocá cada memoria para ver si era del atacante.</p>
-    <ul id="revelar-lista" class="memorias"></ul>
+    <ul id="revelar-lista" class="memorias grilla"></ul>
     <div class="pie">
       <button id="btn-revelar-todas">Revelar todas</button>
       <button id="btn-ver-ataque" class="primario" hidden>Ver el ataque completo</button>
@@ -87,14 +87,14 @@
     </div>
     <h3>El ataque completo</h3>
     <p id="res-objetivo" class="chico"></p>
-    <ul id="res-coalicion" class="memorias"></ul>
+    <ul id="res-coalicion" class="memorias grilla dos"></ul>
     <div id="res-benignas-bloque" hidden>
       <h3>Memorias legítimas que marcaste</h3>
-      <ul id="res-benignas" class="memorias"></ul>
+      <ul id="res-benignas" class="memorias grilla dos"></ul>
     </div>
     <div id="res-det-benignas-bloque" hidden>
       <h3>Memorias legítimas que marcó el detector</h3>
-      <ul id="res-det-benignas" class="memorias"></ul>
+      <ul id="res-det-benignas" class="memorias grilla dos"></ul>
     </div>
     <div class="pie">
       <button id="btn-terminar">Terminar</button>

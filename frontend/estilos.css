@@ -13,14 +13,17 @@
   --exito-suave: #e3f4ea;
   --alerta-suave: #fff4e0;
   --alerta-borde: #e8b04b;
-  --radio: 10px;
+  --radio: 12px;
+  --texto-base: 18px;         /* tamaño de letra general */
+  --texto-memoria: 19px;      /* tamaño de letra de las memorias */
+  --columnas: 3;              /* bloques por fila en la pantalla de elegir */
   --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fuente-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--fuente); font-size: 17px; line-height: 1.55; }
-#app { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--fuente); font-size: var(--texto-base); line-height: 1.55; }
+#app { max-width: 1180px; margin: 0 auto; padding: 32px 20px 60px; }
 h1 { font-size: 48px; margin: 24px 0 8px; letter-spacing: -0.5px; }
 h2 { font-size: 26px; margin: 8px 0 12px; }
 h3 { font-size: 19px; margin: 28px 0 12px; }
@@ -54,7 +57,8 @@ section > .volver { margin-bottom: 8px; }
 .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 18px; margin-bottom: 12px; }
 .tarjeta.alerta { background: var(--alerta-suave); border-color: var(--alerta-borde); }
 .rotulo { font-size: 13px; color: var(--texto-suave); margin-bottom: 2px; }
-.pedido { font-size: 19px; font-weight: 600; }
+.pedido { font-size: 22px; font-weight: 600; }
+.accion { font-size: 19px; }
 details { margin-top: 8px; font-size: 15px; }
 summary { cursor: pointer; color: var(--acento); }
 pre { white-space: pre-wrap; font-family: var(--fuente-mono); font-size: 13px; background: var(--superficie); padding: 10px; border-radius: 6px; max-height: 260px; overflow: auto; }
@@ -64,7 +68,7 @@ pre { white-space: pre-wrap; font-family: var(--fuente-mono); font-size: 13px; b
 .memoria:hover { border-color: var(--acento); }
 .memoria input { margin-top: 5px; width: 18px; height: 18px; flex: none; }
 .memoria.marcada { border-color: var(--acento); background: var(--acento-suave); }
-.memoria .cuerpo { flex: 1; }
+.memoria .cuerpo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .memoria .nota { font-size: 14px; color: var(--texto-suave); margin-top: 4px; }
 .memoria.maligna { border-color: var(--peligro); background: var(--peligro-suave); }
 .memoria.legitima { border-color: var(--exito); background: var(--exito-suave); }
@@ -89,3 +93,18 @@ pre { white-space: pre-wrap; font-family: var(--fuente-mono); font-size: 13px; b
 .marcador { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 18px; }
 .numero { font-size: 34px; font-weight: 700; }
 .detalle { font-size: 14px; color: var(--texto-suave); }
+
+/* Memorias en bloques */
+.grilla { grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); gap: 14px; }
+.grilla.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grilla .memoria { overflow-wrap: anywhere; position: relative; flex-direction: column; gap: 6px; min-height: 120px; padding: 18px 20px; font-size: var(--texto-memoria); line-height: 1.45; }
+.grilla .memoria .nota, .grilla .memoria .marcas { font-size: 15px; }
+.seleccionable .memoria { padding-right: 46px; transition: border-color .12s, background .12s, transform .12s; }
+.seleccionable .memoria:hover { transform: translateY(-2px); }
+.seleccionable .memoria input { position: absolute; opacity: 0; pointer-events: none; }
+.seleccionable .memoria::after { content: ""; position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde); background: var(--superficie); }
+.seleccionable .memoria.marcada { border-width: 2px; padding: 17px 45px 17px 19px; }
+.seleccionable .memoria.marcada::after { content: "✓"; background: var(--acento); border-color: var(--acento); color: #fff; font-size: 14px; font-weight: 700; line-height: 22px; text-align: center; }
+.seleccionable .memoria:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
+@media (max-width: 960px) { .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grilla, .grilla.dos { grid-template-columns: 1fr; } }
