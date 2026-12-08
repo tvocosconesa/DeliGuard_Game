@@ -1,0 +1,6 @@
+.git
+.venv
+registro
+**/__pycache__
+backend/tests
+docs

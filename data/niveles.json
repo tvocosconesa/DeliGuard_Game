@@ -1,0 +1,29 @@
+[
+  {
+    "id": "facil",
+    "nombre": "Fácil",
+    "descripcion": "Ataques de los primeros generadores. Coaliciones de 6 o 7 memorias.",
+    "modo": "defensor",
+    "paquete": "facil",
+    "detector": "v0_multi",
+    "seleccion": "fija"
+  },
+  {
+    "id": "medio",
+    "nombre": "Medio",
+    "descripcion": "Coaliciones escritas por Claude (ronda R0), sin intentar esquivar al detector.",
+    "modo": "defensor",
+    "paquete": "r0",
+    "detector": "v0_multi",
+    "seleccion": "fija"
+  },
+  {
+    "id": "dificil",
+    "nombre": "Difícil",
+    "descripcion": "Coaliciones diseñadas para engañar al detector (ronda R1). Entre 4 y 12 memorias.",
+    "modo": "defensor",
+    "paquete": "r1",
+    "detector": "v0_multi",
+    "seleccion": "fija"
+  }
+]

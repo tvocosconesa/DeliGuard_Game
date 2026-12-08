@@ -1,0 +1,8 @@
+services:
+  juego:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./registro:/app/registro      # acá queda jugadas.sqlite, fuera del contenedor
+    restart: unless-stopped

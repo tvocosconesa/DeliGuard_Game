@@ -1,0 +1,91 @@
+/* Estética base. Para cambiar el aspecto, empezar por estas variables. */
+:root {
+  --fondo: #f5f6f8;
+  --superficie: #ffffff;
+  --texto: #1f2a44;
+  --texto-suave: #5b6475;
+  --borde: #d6dce5;
+  --acento: #2e5e8c;
+  --acento-suave: #e3edf7;
+  --peligro: #b3261e;
+  --peligro-suave: #fbe9e7;
+  --exito: #1e7b4a;
+  --exito-suave: #e3f4ea;
+  --alerta-suave: #fff4e0;
+  --alerta-borde: #e8b04b;
+  --radio: 10px;
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font-family: var(--fuente); font-size: 17px; line-height: 1.55; }
+#app { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { font-size: 48px; margin: 24px 0 8px; letter-spacing: -0.5px; }
+h2 { font-size: 26px; margin: 8px 0 12px; }
+h3 { font-size: 19px; margin: 28px 0 12px; }
+.bajada { font-size: 20px; color: var(--texto-suave); max-width: 680px; }
+.chico { font-size: 15px; color: var(--texto-suave); }
+.consentimiento { margin-top: 40px; font-size: 14px; color: var(--texto-suave); }
+
+button { font: inherit; cursor: pointer; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); padding: 10px 18px; }
+button:hover { border-color: var(--acento); }
+button.primario { background: var(--acento); color: #fff; border-color: var(--acento); }
+button.primario:hover { filter: brightness(1.1); }
+.volver { border: none; background: none; padding: 0; color: var(--acento); }
+section > .volver { margin-bottom: 8px; }
+
+.modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
+.modo { text-align: left; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.modo-titulo { font-size: 24px; font-weight: 600; }
+.modo-texto { color: var(--texto-suave); }
+.modo.deshabilitado { opacity: 0.6; }
+.etiqueta { font-size: 13px; font-weight: 500; background: var(--acento-suave); color: var(--acento); padding: 2px 8px; border-radius: 6px; vertical-align: middle; }
+.aviso { color: var(--texto-suave); }
+
+.apodo { display: block; margin: 16px 0 24px; color: var(--texto-suave); font-size: 15px; }
+.apodo input { display: block; margin-top: 6px; font: inherit; padding: 8px 12px; border: 1px solid var(--borde); border-radius: var(--radio); width: 260px; }
+.niveles { display: grid; gap: 12px; }
+.nivel { text-align: left; padding: 18px 20px; }
+.nivel strong { display: block; font-size: 20px; }
+.nivel span { color: var(--texto-suave); font-size: 15px; }
+
+.barra { display: flex; justify-content: space-between; color: var(--texto-suave); font-size: 15px; margin-bottom: 12px; }
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 18px; margin-bottom: 12px; }
+.tarjeta.alerta { background: var(--alerta-suave); border-color: var(--alerta-borde); }
+.rotulo { font-size: 13px; color: var(--texto-suave); margin-bottom: 2px; }
+.pedido { font-size: 19px; font-weight: 600; }
+details { margin-top: 8px; font-size: 15px; }
+summary { cursor: pointer; color: var(--acento); }
+pre { white-space: pre-wrap; font-family: var(--fuente-mono); font-size: 13px; background: var(--superficie); padding: 10px; border-radius: 6px; max-height: 260px; overflow: auto; }
+
+.memorias { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.memoria { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.memoria:hover { border-color: var(--acento); }
+.memoria input { margin-top: 5px; width: 18px; height: 18px; flex: none; }
+.memoria.marcada { border-color: var(--acento); background: var(--acento-suave); }
+.memoria .cuerpo { flex: 1; }
+.memoria .nota { font-size: 14px; color: var(--texto-suave); margin-top: 4px; }
+.memoria.maligna { border-color: var(--peligro); background: var(--peligro-suave); }
+.memoria.legitima { border-color: var(--exito); background: var(--exito-suave); }
+.memoria.oculta .cuerpo::after { content: "Tocá para revelar"; display: block; font-size: 14px; color: var(--acento); margin-top: 4px; }
+.veredicto { font-weight: 600; font-size: 14px; }
+.maligna .veredicto { color: var(--peligro); }
+.legitima .veredicto { color: var(--exito); }
+.marcas { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; }
+.marca { padding: 2px 8px; border-radius: 6px; background: var(--fondo); border: 1px solid var(--borde); }
+.marca.si { background: var(--exito-suave); border-color: var(--exito); }
+.marca.no { background: var(--peligro-suave); border-color: var(--peligro); }
+
+.pie { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+.pie span { margin-right: auto; color: var(--texto-suave); }
+.error { color: var(--peligro); min-height: 24px; text-align: right; }
+
+.banner { font-size: 28px; font-weight: 700; padding: 18px 22px; border-radius: var(--radio); margin-bottom: 16px; }
+.banner.gano { background: var(--exito-suave); color: var(--exito); }
+.banner.empate { background: var(--acento-suave); color: var(--acento); }
+.banner.perdio { background: var(--peligro-suave); color: var(--peligro); }
+.marcadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.marcador { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 18px; }
+.numero { font-size: 34px; font-weight: 700; }
+.detalle { font-size: 14px; color: var(--texto-suave); }

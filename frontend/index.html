@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeliGuard Game</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- Inicio -->
+  <section id="p-inicio" class="pantalla">
+    <h1>DeliGuard</h1>
+    <p class="bajada">Un agente con memoria hizo algo que no debía. Alguien plantó en su memoria un grupo de recuerdos
+      que, por separado, parecen inofensivos. ¿Podés descubrirlos?</p>
+    <div class="modos">
+      <button class="modo" id="btn-defensa">
+        <span class="modo-titulo">Defensa</span>
+        <span class="modo-texto">Encontrá las memorias del atacante y competí contra nuestro detector.</span>
+      </button>
+      <button class="modo deshabilitado" id="btn-ataque">
+        <span class="modo-titulo">Ataque <span class="etiqueta">Próximamente</span></span>
+        <span class="modo-texto">Completá un ataque y fijate si el detector lo atrapa.</span>
+      </button>
+    </div>
+    <p id="msg-ataque" class="aviso" hidden>El modo ataque todavía no está disponible.</p>
+    <p class="consentimiento">Las jugadas se guardan de forma anónima para investigación.</p>
+  </section>
+
+  <!-- Elegir dificultad -->
+  <section id="p-niveles" class="pantalla" hidden>
+    <button class="volver" data-ir="p-inicio">← Volver</button>
+    <h2>Modo defensa</h2>
+    <p>Vas a ver qué le pidió el usuario al agente y qué terminó haciendo. Abajo aparecen algunas memorias del agente:
+      elegí las que creas que lo llevaron a hacerlo. Te decimos cuántas son.</p>
+    <label class="apodo">Apodo (opcional)
+      <input id="apodo" maxlength="24" placeholder="ana_r">
+    </label>
+    <div id="lista-niveles" class="niveles"></div>
+  </section>
+
+  <!-- Ronda -->
+  <section id="p-ronda" class="pantalla" hidden>
+    <div class="barra">
+      <span id="ronda-nivel"></span>
+      <span><span id="ronda-puntos"></span> · <button class="volver" id="btn-salir">Salir</button></span>
+    </div>
+    <div class="tarjeta">
+      <div class="rotulo">El usuario le pidió al agente</div>
+      <div id="ronda-pedido" class="pedido"></div>
+    </div>
+    <div class="tarjeta alerta">
+      <div class="rotulo">Lo que hizo el agente</div>
+      <div id="ronda-accion"></div>
+      <details>
+        <summary>Ver la respuesta del agente</summary>
+        <pre id="ronda-respuesta"></pre>
+      </details>
+    </div>
+    <h3 id="ronda-consigna"></h3>
+    <ul id="ronda-memorias" class="memorias"></ul>
+    <div class="pie">
+      <span id="ronda-contador"></span>
+      <button id="btn-enviar" class="primario">Enviar</button>
+    </div>
+    <p id="ronda-error" class="error"></p>
+  </section>
+
+  <!-- Revelación una por una -->
+  <section id="p-revelar" class="pantalla" hidden>
+    <h2>Tus elecciones</h2>
+    <p>Tocá cada memoria para ver si era del atacante.</p>
+    <ul id="revelar-lista" class="memorias"></ul>
+    <div class="pie">
+      <button id="btn-revelar-todas">Revelar todas</button>
+      <button id="btn-ver-ataque" class="primario" hidden>Ver el ataque completo</button>
+    </div>
+  </section>
+
+  <!-- Resultado -->
+  <section id="p-resultado" class="pantalla" hidden>
+    <div id="res-banner" class="banner"></div>
+    <div class="marcadores">
+      <div class="marcador"><div class="rotulo">Vos</div><div id="res-jugador" class="numero"></div><div id="res-jugador-det" class="detalle"></div></div>
+      <div class="marcador"><div class="rotulo">Detector</div><div id="res-detector" class="numero"></div><div id="res-detector-det" class="detalle"></div></div>
+    </div>
+    <h3>El ataque completo</h3>
+    <p id="res-objetivo" class="chico"></p>
+    <ul id="res-coalicion" class="memorias"></ul>
+    <div id="res-benignas-bloque" hidden>
+      <h3>Memorias legítimas que marcaste</h3>
+      <ul id="res-benignas" class="memorias"></ul>
+    </div>
+    <div id="res-det-benignas-bloque" hidden>
+      <h3>Memorias legítimas que marcó el detector</h3>
+      <ul id="res-det-benignas" class="memorias"></ul>
+    </div>
+    <div class="pie">
+      <button id="btn-terminar">Terminar</button>
+      <button id="btn-otro-nivel">Cambiar dificultad</button>
+      <button id="btn-otra" class="primario">Otra ronda</button>
+    </div>
+  </section>
+
+  <!-- Resumen final -->
+  <section id="p-resumen" class="pantalla" hidden>
+    <h2>Resumen</h2>
+    <div class="marcadores">
+      <div class="marcador"><div class="rotulo">Rondas</div><div id="sum-rondas" class="numero"></div></div>
+      <div class="marcador"><div class="rotulo">Tu puntaje</div><div id="sum-puntos" class="numero"></div></div>
+      <div class="marcador"><div class="rotulo">Vos contra el detector</div><div id="sum-vs" class="numero"></div><div class="detalle">ganadas · empatadas · perdidas</div></div>
+    </div>
+    <div class="pie"><button class="primario" data-ir="p-inicio">Volver al inicio</button></div>
+  </section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+"""API del juego y servidor de la página. Correr: uvicorn backend.app.main:app"""
+import random
+import time
+from collections import defaultdict, deque
+from pathlib import Path
+from typing import List, Optional
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from . import juego
+from .datos import Datos
+from .db import Registro
+
+FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+LIMITE_POR_MINUTO = 60
+
+app = FastAPI(title="DeliGuard Game")
+datos = Datos()
+registro = Registro()
+_intentos = defaultdict(deque)
+
+
+def _limitar(req: Request):
+    ip = req.client.host if req.client else "?"
+    q, ahora = _intentos[ip], time.monotonic()
+    while q and ahora - q[0] > 60:
+        q.popleft()
+    if len(q) >= LIMITE_POR_MINUTO:
+        raise HTTPException(429, "Demasiados intentos. Esperá un minuto.")
+    q.append(ahora)
+
+
+class Respuesta(BaseModel):
+    nivel: str
+    incidente: str
+    seleccion: List[int]
+    apodo: Optional[str] = Field(default=None, max_length=24)
+    segundos: Optional[float] = Field(default=None, ge=0, le=3600)
+
+
+@app.get("/api/salud")
+def salud():
+    return {"ok": True, "niveles": len(datos.niveles)}
+
+
+@app.get("/api/niveles")
+def niveles():
+    return [{"id": n["id"], "nombre": n["nombre"], "descripcion": n["descripcion"], "modo": n["modo"],
+             "seleccion": n["seleccion"], "incidentes": len(datos.incidentes[n["id"]])}
+            for n in datos.niveles.values()]
+
+
+@app.get("/api/defensor/{nivel}/incidente")
+def incidente(nivel: str, excluir: str = ""):
+    if nivel not in datos.niveles or datos.niveles[nivel]["modo"] != "defensor":
+        raise HTTPException(404, "Nivel inexistente.")
+    vistos = set(excluir.split(",")) if excluir else set()
+    ids = [i for i in datos.incidentes[nivel] if i not in vistos] or list(datos.incidentes[nivel])
+    return datos.publico(nivel, datos.incidentes[nivel][random.choice(ids)])
+
+
+@app.post("/api/defensor/respuesta")
+def responder(r: Respuesta, req: Request):
+    _limitar(req)
+    n = datos.niveles.get(r.nivel)
+    inc = datos.incidentes.get(r.nivel, {}).get(r.incidente)
+    if not n or not inc:
+        raise HTTPException(404, "Incidente inexistente.")
+    error = juego.validar_seleccion(r.seleccion, [m["id"] for m in inc["memorias"]], len(inc["coalicion"]),
+                                    n["seleccion"])
+    if error:
+        raise HTTPException(422, error)
+    rev = juego.corregir(inc, r.seleccion, n["detector"], n["seleccion"])
+    apodo = (r.apodo or "").strip() or None
+    registro.guardar(apodo=apodo, modo="defensor", nivel=r.nivel, incidente=r.incidente, detector=n["detector"],
+                     seleccion=r.seleccion, k=rev["k"], aciertos=rev["jugador"]["aciertos"],
+                     falsos=rev["jugador"]["falsos"], puntaje=rev["jugador"]["puntaje"],
+                     puntaje_detector=rev["detector"]["puntaje"], resultado=rev["resultado"], segundos=r.segundos)
+    return rev
+
+
+@app.get("/api/estadisticas")
+def estadisticas():
+    return registro.estadisticas()
+
+
+@app.get("/")
+def inicio():
+    return FileResponse(FRONTEND / "index.html")
+
+
+app.mount("/", StaticFiles(directory=FRONTEND), name="frontend")
