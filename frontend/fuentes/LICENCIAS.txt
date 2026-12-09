@@ -1,0 +1,3 @@
+Fuentes incluidas para que el juego funcione sin internet (bajadas de Fontsource):
+- Nunito, Lilita One y Courier Prime: SIL Open Font License 1.1
+- Luckiest Guy: Apache License 2.0

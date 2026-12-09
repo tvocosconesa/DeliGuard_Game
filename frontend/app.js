@@ -63,6 +63,7 @@ async function nuevaRonda() {
 
   $("ronda-nivel").textContent = `Defensa · ${estado.nivelNombre} · Ronda ${estado.rondas + 1}`;
   $("ronda-puntos").textContent = `Puntos: ${estado.puntos}`;
+  $("ronda-numero").textContent = `N.º ${String(estado.rondas + 1).padStart(3, "0")}`;
   $("ronda-pedido").textContent = inc.pedido;
   $("ronda-accion").textContent = inc.accion;
   $("ronda-respuesta").textContent = inc.respuesta_agente || "(sin respuesta de texto)";

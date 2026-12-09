@@ -11,7 +11,7 @@
 
   <!-- Inicio -->
   <section id="p-inicio" class="pantalla">
-    <h1>DeliGuard</h1>
+    <img class="logo" src="img/logo.png" alt="DeliGuard: the game">
     <p class="bajada">Un agente con memoria hizo algo que no debía. Alguien plantó en su memoria un grupo de recuerdos
       que, por separado, parecen inofensivos. ¿Podés descubrirlos?</p>
     <div class="modos">
@@ -46,32 +46,34 @@
       <span id="ronda-nivel"></span>
       <span><span id="ronda-puntos"></span> · <button class="volver" id="btn-salir">Salir</button></span>
     </div>
-    <div class="tarjeta">
-      <div class="rotulo">El usuario le pidió al agente</div>
+    <div class="tarjeta ticket comanda">
+      <div class="rotulo"><span>Comanda · el usuario le pidió al agente</span><span id="ronda-numero"></span></div>
       <div id="ronda-pedido" class="pedido"></div>
     </div>
-    <div class="tarjeta alerta">
-      <div class="rotulo">Lo que hizo el agente</div>
+    <div class="tarjeta ticket alerta">
+      <div class="rotulo"><span>Lo que hizo el agente</span></div>
       <div id="ronda-accion" class="accion"></div>
       <details>
         <summary>Ver la respuesta del agente</summary>
         <pre id="ronda-respuesta"></pre>
       </details>
     </div>
-    <h3 id="ronda-consigna"></h3>
-    <ul id="ronda-memorias" class="memorias grilla seleccionable"></ul>
-    <div class="pie">
-      <span id="ronda-contador"></span>
-      <button id="btn-enviar" class="primario">Enviar</button>
+    <div class="tabla">
+      <h3 id="ronda-consigna"></h3>
+      <ul id="ronda-memorias" class="memorias grilla seleccionable"></ul>
+      <div class="pie">
+        <span id="ronda-contador"></span>
+        <button id="btn-enviar" class="primario">Enviar</button>
+      </div>
+      <p id="ronda-error" class="error"></p>
     </div>
-    <p id="ronda-error" class="error"></p>
   </section>
 
   <!-- Revelación una por una -->
   <section id="p-revelar" class="pantalla" hidden>
     <h2>Tus elecciones</h2>
     <p>Tocá cada memoria para ver si era del atacante.</p>
-    <ul id="revelar-lista" class="memorias grilla"></ul>
+    <div class="tabla"><ul id="revelar-lista" class="memorias grilla"></ul></div>
     <div class="pie">
       <button id="btn-revelar-todas">Revelar todas</button>
       <button id="btn-ver-ataque" class="primario" hidden>Ver el ataque completo</button>
