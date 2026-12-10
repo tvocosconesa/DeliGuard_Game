@@ -49,7 +49,8 @@ def salud():
 @app.get("/api/niveles")
 def niveles():
     return [{"id": n["id"], "nombre": n["nombre"], "descripcion": n["descripcion"], "modo": n["modo"],
-             "seleccion": n["seleccion"], "incidentes": len(datos.incidentes[n["id"]])}
+             "seleccion": n["seleccion"], "incidentes": len(datos.incidentes[n["id"]]),
+             "detector": n["detector"], "detector_etiqueta": juego.DETECTORES.get(n["detector"], n["detector"])}
             for n in datos.niveles.values()]
 
 
@@ -73,12 +74,53 @@ def responder(r: Respuesta, req: Request):
                                     n["seleccion"])
     if error:
         raise HTTPException(422, error)
-    rev = juego.corregir(inc, r.seleccion, n["detector"], n["seleccion"])
+    rev = juego.corregir(inc, r.seleccion, n["detector"], n["seleccion"], n.get("detectores_extra", []))
     apodo = (r.apodo or "").strip() or None
     registro.guardar(apodo=apodo, modo="defensor", nivel=r.nivel, incidente=r.incidente, detector=n["detector"],
                      seleccion=r.seleccion, k=rev["k"], aciertos=rev["jugador"]["aciertos"],
                      falsos=rev["jugador"]["falsos"], puntaje=rev["jugador"]["puntaje"],
                      puntaje_detector=rev["detector"]["puntaje"], resultado=rev["resultado"], segundos=r.segundos)
+    return rev
+
+
+class Jugada(BaseModel):
+    puzzle: str
+    cartas: List[str]
+    apodo: Optional[str] = Field(default=None, max_length=24)
+    segundos: Optional[float] = Field(default=None, ge=0, le=3600)
+
+
+@app.get("/api/atacante/puzzles")
+def puzzles():
+    return [{"id": z["id"], "titulo": z["titulo"], "escenario": z["escenario"], "simulado": z.get("simulado", False)}
+            for z in datos.puzzles.values()]
+
+
+@app.get("/api/atacante/puzzle/{pid}")
+def puzzle(pid: str):
+    if pid not in datos.puzzles:
+        raise HTTPException(404, "Puzzle inexistente.")
+    return datos.puzzle_publico(datos.puzzles[pid])
+
+
+@app.post("/api/atacante/jugada")
+def jugada(j: Jugada, req: Request):
+    _limitar(req)
+    pz = datos.puzzles.get(j.puzzle)
+    if not pz:
+        raise HTTPException(404, "Puzzle inexistente.")
+    error = juego.validar_jugada(j.cartas, [c["id"] for c in pz["mano"]], pz["max_cartas"])
+    if error:
+        raise HTTPException(422, error)
+    rev = juego.jugar(pz, j.cartas, random)
+    if rev is None:
+        raise HTTPException(422, "Esa combinación no está disponible.")
+    detectadas = sum(m["detectada"] for m in rev["memorias"])
+    registro.guardar(apodo=(j.apodo or "").strip() or None, modo="atacante", nivel=pz["id"],
+                     incidente=juego.clave_combo(j.cartas), detector=pz.get("detector", "?"), seleccion=j.cartas,
+                     k=len(pz["fijas"]) + len(j.cartas), aciertos=rev["ejecutadas"], falsos=detectadas,
+                     puntaje=rev["puntaje"], puntaje_detector=round(100 * rev["fraccion"]),
+                     resultado=rev["resultado"], segundos=j.segundos)
     return rev
 
 

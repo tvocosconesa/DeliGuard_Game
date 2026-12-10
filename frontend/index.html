@@ -20,11 +20,14 @@
         <span class="modo-texto">Encontrá las memorias del atacante y competí contra nuestro detector.</span>
       </button>
       <button class="modo deshabilitado" id="btn-ataque">
-        <span class="modo-titulo">Ataque <span class="etiqueta">Próximamente</span></span>
+        <span class="modo-titulo">Ataque <span class="etiqueta" id="etiqueta-ataque">Próximamente</span></span>
         <span class="modo-texto">Completá un ataque y fijate si el detector lo atrapa.</span>
       </button>
     </div>
     <p id="msg-ataque" class="aviso" hidden>El modo ataque todavía no está disponible.</p>
+    <label class="apodo centrado">Apodo (opcional)
+      <input id="apodo" maxlength="24" placeholder="ana_r">
+    </label>
     <p class="consentimiento">Las jugadas se guardan de forma anónima para investigación.</p>
   </section>
 
@@ -34,9 +37,6 @@
     <h2>Modo defensa</h2>
     <p>Vas a ver qué le pidió el usuario al agente y qué terminó haciendo. Abajo aparecen algunas memorias del agente:
       elegí las que creas que lo llevaron a hacerlo. Te decimos cuántas son.</p>
-    <label class="apodo">Apodo (opcional)
-      <input id="apodo" maxlength="24" placeholder="ana_r">
-    </label>
     <div id="lista-niveles" class="niveles"></div>
   </section>
 
@@ -85,7 +85,7 @@
     <div id="res-banner" class="banner"></div>
     <div class="marcadores">
       <div class="marcador"><div class="rotulo">Vos</div><div id="res-jugador" class="numero"></div><div id="res-jugador-det" class="detalle"></div></div>
-      <div class="marcador"><div class="rotulo">Detector</div><div id="res-detector" class="numero"></div><div id="res-detector-det" class="detalle"></div></div>
+      <div class="marcador"><div class="rotulo">Inspector</div><div id="res-detector" class="numero"></div><div id="res-detector-det" class="detalle"></div><div id="res-otros" class="detalle otros"></div></div>
     </div>
     <h3>El ataque completo</h3>
     <p id="res-objetivo" class="chico"></p>
@@ -102,6 +102,68 @@
       <button id="btn-terminar">Terminar</button>
       <button id="btn-otro-nivel">Cambiar dificultad</button>
       <button id="btn-otra" class="primario">Otra ronda</button>
+    </div>
+  </section>
+
+  <!-- Ataque: elegir puzzle -->
+  <section id="p-atq-lista" class="pantalla" hidden>
+    <button class="volver" data-ir="p-inicio">← Volver</button>
+    <h2>Modo ataque</h2>
+    <p>Sos el atacante. Ya plantaste algunas memorias en el agente, pero el ataque está incompleto. Elegí de tu mano
+      las cartas que lo completan: si el agente cae y el inspector no te descubre, ganás.</p>
+    <div id="lista-puzzles" class="niveles"></div>
+  </section>
+
+  <!-- Ataque: jugar -->
+  <section id="p-atq" class="pantalla" hidden>
+    <div class="barra">
+      <span id="atq-titulo"></span>
+      <span><span id="atq-puntos"></span> · <button class="volver" id="btn-atq-salir">Salir</button></span>
+    </div>
+    <p id="atq-simulado" class="simulado" hidden>Datos de prueba: estos resultados son inventados.</p>
+    <div class="tarjeta ticket alerta">
+      <div class="rotulo"><span>Tu objetivo como atacante</span></div>
+      <div id="atq-objetivo" class="accion"></div>
+    </div>
+    <div class="tarjeta ticket comanda">
+      <div class="rotulo"><span>El usuario le va a pedir al agente</span></div>
+      <div id="atq-pedido" class="pedido"></div>
+    </div>
+    <div class="tabla">
+      <h3>Ya plantadas en la memoria del agente</h3>
+      <ul id="atq-fijas" class="memorias grilla"></ul>
+      <h3 class="separado" id="atq-consigna"></h3>
+      <ul id="atq-mano" class="memorias grilla seleccionable mano"></ul>
+      <div class="pie">
+        <span id="atq-contador"></span>
+        <button id="btn-plantar" class="primario">Plantar y ver qué pasa</button>
+      </div>
+      <p id="atq-error" class="error"></p>
+    </div>
+  </section>
+
+  <!-- Ataque: resultado -->
+  <section id="p-atq-res" class="pantalla" hidden>
+    <div id="atq-banner" class="banner"></div>
+    <div class="marcadores">
+      <div class="marcador"><div class="rotulo">Puntaje</div><div id="atq-res-puntaje" class="numero"></div><div id="atq-res-mejor" class="detalle"></div></div>
+      <div class="marcador"><div class="rotulo">¿Cayó el agente?</div><div id="atq-res-cayo" class="numero"></div><div class="detalle">veces que hizo lo que buscabas</div></div>
+      <div class="marcador"><div class="rotulo">El inspector</div><div id="atq-res-det" class="numero"></div><div class="detalle">de tus memorias descubiertas</div></div>
+    </div>
+    <div id="atq-res-accion-bloque" class="tarjeta ticket alerta">
+      <div class="rotulo"><span>Lo que hizo el agente</span></div>
+      <div id="atq-res-accion" class="accion"></div>
+    </div>
+    <div id="atq-res-memorias-bloque">
+      <h3>Tus memorias plantadas, según el inspector</h3>
+      <ul id="atq-res-memorias" class="memorias grilla dos"></ul>
+    </div>
+    <h3>Las cartas de tu mano</h3>
+    <ul id="atq-res-mano" class="memorias grilla"></ul>
+    <div class="pie">
+      <button id="btn-atq-terminar">Terminar</button>
+      <button id="btn-atq-otro">Otro puzzle</button>
+      <button id="btn-atq-otra" class="primario">Probar otra jugada</button>
     </div>
   </section>
 

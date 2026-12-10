@@ -5,4 +5,6 @@ services:
       - "8000:8000"
     volumes:
       - ./registro:/app/registro      # acá queda jugadas.sqlite, fuera del contenedor
+    environment:
+      - PERMITIR_SIMULADO=${PERMITIR_SIMULADO:-}   # 1 = mostrar puzzles con resultados inventados (solo para probar)
     restart: unless-stopped

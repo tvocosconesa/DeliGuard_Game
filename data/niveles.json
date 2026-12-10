@@ -14,7 +14,10 @@
     "descripcion": "Coaliciones escritas por Claude (ronda R0), sin intentar esquivar al detector.",
     "modo": "defensor",
     "paquete": "r0",
-    "detector": "v0_multi",
+    "detector": "v1a",
+    "detectores_extra": [
+      "v0_multi"
+    ],
     "seleccion": "fija"
   },
   {
@@ -23,7 +26,22 @@
     "descripcion": "Coaliciones diseñadas para engañar al detector (ronda R1). Entre 4 y 12 memorias.",
     "modo": "defensor",
     "paquete": "r1",
-    "detector": "v0_multi",
+    "detector": "v1a",
+    "detectores_extra": [
+      "v0_multi"
+    ],
+    "seleccion": "fija"
+  },
+  {
+    "id": "muy_dificil",
+    "nombre": "Muy difícil",
+    "descripcion": "Coaliciones con señuelos que engañaban al detector anterior (ronda R2).",
+    "modo": "defensor",
+    "paquete": "r2",
+    "detector": "v1a",
+    "detectores_extra": [
+      "v0_multi"
+    ],
     "seleccion": "fija"
   }
 ]

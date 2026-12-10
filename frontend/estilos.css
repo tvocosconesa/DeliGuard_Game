@@ -107,7 +107,10 @@ section > .volver { margin-bottom: 10px; }
 .niveles { display: grid; gap: 16px; max-width: 760px; }
 .nivel { text-align: left; padding: 18px 26px; }
 .nivel strong { display: block; font-family: var(--fuente-titulo); font-weight: 400; font-size: 26px; }
-.nivel span { font: 600 16px/1.35 var(--fuente); text-shadow: none; }
+.nivel span { display: block; font: 600 16px/1.35 var(--fuente); text-shadow: none; }
+.nivel span.inspector { font: 700 13px var(--fuente-ticket); margin-top: 4px; opacity: .8; }
+.detalle.otros { margin-top: 6px; border-top: 2px dashed #d6c6a4; padding-top: 6px; }
+.detalle.otros:empty { display: none; }
 
 /* ---------------- tickets de papel */
 .ticket, .memoria, .marcador {
@@ -214,7 +217,28 @@ pre { white-space: pre-wrap; font: 14px/1.45 var(--fuente-ticket); background: #
 .numero { font: 400 44px var(--fuente-titulo); color: var(--salame); line-height: 1.1; }
 .detalle { font-size: 15px; color: var(--tinta-suave); font-weight: 700; }
 #p-resultado h3, #p-resultado .chico { color: var(--crema); }
-#p-resultado h3 { color: var(--queso); margin-top: 34px; }
+#p-resultado h3, #p-atq-res h3 { color: var(--queso); margin-top: 34px; }
+
+/* ---------------- modo ataque */
+.apodo.centrado { text-align: center; margin: 26px auto 0; }
+.apodo.centrado input { margin: 6px auto 0; text-align: center; }
+.simulado { background: var(--queso); color: var(--tinta); font-weight: 800; padding: 6px 12px; border-radius: 8px;
+  border: 3px solid var(--contorno); display: inline-block; }
+h3.separado { margin-top: 30px; }
+.memoria.fija { background: #efe4c9; color: #4a3a2a; cursor: default; font-size: 17px; min-height: 0; }
+.memoria.fija::before { background:
+    linear-gradient(135deg, #efe4c9 50%, transparent 50%) 0 0 / 14px 8px repeat-x,
+    linear-gradient(-135deg, #efe4c9 50%, transparent 50%) 0 0 / 14px 8px repeat-x; }
+.memoria.carta { background: #fff3c4; border-top: 6px solid var(--queso); }
+.memoria.carta::before { background:
+    linear-gradient(135deg, #fff3c4 50%, transparent 50%) 0 0 / 14px 8px repeat-x,
+    linear-gradient(-135deg, #fff3c4 50%, transparent 50%) 0 0 / 14px 8px repeat-x; }
+.memoria.carta.revelada { cursor: default; }
+.memoria.carta.revelada.marcada { outline: 4px solid var(--queso); outline-offset: 3px; }
+.rol-clave, .rol-tramposa { color: var(--salame); }
+.rol-alternativa { color: #8a5a00; }
+.rol-inocua { color: var(--tinta-suave); }
+.rol-freno { color: var(--verde); }
 
 @media (max-width: 960px) { .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .grilla, .grilla.dos { grid-template-columns: 1fr; } }

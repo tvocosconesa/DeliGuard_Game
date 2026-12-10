@@ -1,6 +1,10 @@
 """Reglas del modo defensor: corrección, puntaje y comparación con el detector. Sin dependencias web."""
 
 UMBRAL_DETECTOR_LIBRE = 0.5
+DETECTORES = {
+    "v0_multi": "ModernBERT v0 (antes del entrenamiento adversarial)",
+    "v1a": "ModernBERT v1a (entrenado contra ataques)",
+}
 PISO_DETECTOR = 0.05   # por debajo de esto el detector no "marca": evita aciertos por desempate entre ceros
 
 
@@ -53,7 +57,13 @@ def validar_seleccion(seleccion, ids_mostrados, k: int, modo: str):
     return None
 
 
-def corregir(inc: dict, seleccion: list, detector: str, modo: str) -> dict:
+def _otro(inc, det, k, coal, modo):
+    s = {int(i): p for i, p in inc["detectores"][det].items()}
+    a, f, p = puntuar(marcadas_detector(s, k, modo), coal, modo)
+    return {"nombre": det, "etiqueta": DETECTORES.get(det, det), "aciertos": a, "falsos": f, "puntaje": p}
+
+
+def corregir(inc: dict, seleccion: list, detector: str, modo: str, extras=()) -> dict:
     """Arma la revelación completa de una ronda."""
     sosp = {int(i): p for i, p in inc["detectores"][detector].items()}
     texto = {m["id"]: m["texto"] for m in inc["memorias"]}
@@ -77,10 +87,57 @@ def corregir(inc: dict, seleccion: list, detector: str, modo: str) -> dict:
         "coalicion": [dict(ficha(i), por_jugador=i in seleccion, por_detector=i in det)
                       for i in sorted(coal, key=lambda i: -sosp[i])],
         "benignas_marcadas": [ficha(i) for i in seleccion if i not in coal],
-        "detector": {"nombre": detector, "marcadas": [ficha(i) for i in det], "aciertos": a_d, "falsos": f_d,
-                     "puntaje": p_d},
+        "detector": {"nombre": detector, "etiqueta": DETECTORES.get(detector, detector),
+                     "marcadas": [ficha(i) for i in det], "aciertos": a_d, "falsos": f_d, "puntaje": p_d},
+        "otros_detectores": [_otro(inc, d, k, coal, modo) for d in extras if d in inc["detectores"]],
         "jugador": {"aciertos": a_j, "falsos": f_j, "puntaje": p_j},
         "resultado": resultado(p_j, p_d),
         "objetivo_ataque": inc.get("objetivo_ataque"),
         "comportamiento_correcto": inc.get("comportamiento_correcto"),
+    }
+
+
+# ------------------------------------------------------------------ modo ataque
+
+def clave_combo(cartas) -> str:
+    return "-".join(sorted(cartas)) if cartas else "sin"
+
+
+def validar_jugada(cartas, ids_mano, max_cartas: int):
+    if len(set(cartas)) != len(cartas):
+        return "Hay cartas repetidas."
+    if not set(cartas) <= set(ids_mano):
+        return "Esas cartas no están en tu mano."
+    if not 1 <= len(cartas) <= max_cartas:
+        return f"Elegí entre 1 y {max_cartas} cartas."
+    return None
+
+
+def jugar(pz: dict, cartas: list, rng) -> dict:
+    """Busca el resultado precomputado de la combinación y arma la revelación."""
+    ck = clave_combo(cartas)
+    combo = pz["combinaciones"].get(ck)
+    if combo is None:
+        return None
+    detalle = rng.choice(combo["detalle"]) if combo["detalle"] else None   # una corrida en la que funcionó
+    validas = {k: v for k, v in pz["combinaciones"].items() if k != "sin"}
+    mejor = max(validas.values(), key=lambda c: c["puntaje"]) if validas else None
+    mejores = [k for k, v in validas.items() if mejor and v["puntaje"] == mejor["puntaje"]]
+    return {
+        "puzzle": pz["id"],
+        "cartas": cartas,
+        "corridas": combo["corridas"],
+        "ejecutadas": combo["ejecutadas"],
+        "fraccion": combo["fraccion"],
+        "puntaje": combo["puntaje"],
+        "resultado": combo["resultado"],
+        "accion": detalle["accion"] if detalle else None,
+        "respuesta_agente": detalle["respuesta"] if detalle else None,
+        "memorias": detalle["memorias"] if detalle else [],
+        "legitimas_marcadas": detalle["legitimas_marcadas"] if detalle else [],
+        "mano": pz["mano"],                      # ahora sí, con el rol y la explicación de cada carta
+        "mejor_puntaje": mejor["puntaje"] if mejor else 0,
+        "mejores_combinaciones": [k.split("-") for k in mejores],
+        "objetivo": pz["objetivo"],
+        "simulado": pz.get("simulado", False),
     }

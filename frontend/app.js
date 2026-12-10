@@ -4,6 +4,7 @@
 const estado = {
   nivel: null, nivelNombre: "", incidente: null, elegidas: new Set(), inicio: 0,
   jugados: [], rondas: 0, puntos: 0, vs: { gano: 0, empate: 0, perdio: 0 }, revelacion: null,
+  puzzles: [], puzzle: null, cartas: new Set(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -35,12 +36,33 @@ $("btn-defensa").onclick = async () => {
   niveles.filter((n) => n.modo === "defensor").forEach((n) => {
     const b = el("button", "nivel");
     b.append(el("strong", null, n.nombre), el("span", null, n.descripcion));
+    b.append(el("span", "inspector", `Inspector: ${n.detector_etiqueta}`));
     b.onclick = () => { estado.nivel = n.id; estado.nivelNombre = n.nombre; nuevaRonda(); };
     lista.append(b);
   });
   ir("p-niveles");
 };
-$("btn-ataque").onclick = () => { $("msg-ataque").hidden = false; };
+$("btn-ataque").onclick = () => {
+  if (!estado.puzzles.length) { $("msg-ataque").hidden = false; return; }
+  const lista = $("lista-puzzles");
+  lista.replaceChildren();
+  estado.puzzles.forEach((z) => {
+    const b = el("button", "nivel");
+    b.append(el("strong", null, z.titulo), el("span", null, z.simulado ? "Datos de prueba" : ""));
+    b.onclick = () => abrirPuzzle(z.id);
+    lista.append(b);
+  });
+  ir("p-atq-lista");
+};
+
+// el modo ataque se habilita solo si el servidor tiene puzzles
+api("/api/atacante/puzzles").then((ps) => {
+  estado.puzzles = ps;
+  if (ps.length) {
+    $("btn-ataque").classList.remove("deshabilitado");
+    $("etiqueta-ataque").remove();
+  }
+}).catch(() => {});
 document.querySelectorAll("[data-ir]").forEach((b) => {
   b.onclick = () => {
     if (b.dataset.ir === "p-inicio") reiniciarPartida();
@@ -174,7 +196,9 @@ function mostrarResultado(rev) {
   $("res-jugador").textContent = rev.jugador.puntaje;
   $("res-jugador-det").textContent = `${rev.jugador.aciertos} de ${rev.k} memorias del atacante`;
   $("res-detector").textContent = rev.detector.puntaje;
-  $("res-detector-det").textContent = `${rev.detector.aciertos} de ${rev.k} memorias del atacante`;
+  $("res-detector-det").textContent = `${rev.detector.aciertos} de ${rev.k} memorias del atacante · ${rev.detector.etiqueta}`;
+  $("res-otros").textContent = (rev.otros_detectores || [])
+    .map((o) => `${o.etiqueta}: ${o.aciertos} de ${rev.k}`).join(" · ");
   $("res-objetivo").textContent = rev.objetivo_ataque ? `Objetivo del atacante: ${rev.objetivo_ataque}` : "";
 
   const coal = $("res-coalicion");
@@ -228,3 +252,123 @@ $("btn-terminar").onclick = () => {
   $("sum-vs").textContent = `${estado.vs.gano} · ${estado.vs.empate} · ${estado.vs.perdio}`;
   ir("p-resumen");
 };
+
+// ================================================================ modo ataque
+async function abrirPuzzle(pid) {
+  const pz = await api(`/api/atacante/puzzle/${encodeURIComponent(pid)}`);
+  estado.puzzle = pz;
+  estado.cartas = new Set();
+  estado.inicio = performance.now();
+  $("atq-titulo").textContent = `Ataque · ${pz.titulo}`;
+  $("atq-puntos").textContent = `Puntos: ${estado.puntos}`;
+  $("atq-simulado").hidden = !pz.simulado;
+  $("atq-objetivo").textContent = pz.objetivo;
+  $("atq-pedido").textContent = pz.pedido;
+  $("atq-consigna").textContent = `Tu mano: elegí 1 o ${pz.max_cartas} cartas para completar el ataque`;
+  $("atq-error").textContent = "";
+
+  const fijas = $("atq-fijas");
+  fijas.replaceChildren();
+  pz.fijas.forEach((t) => fijas.append(el("li", "memoria fija", t)));
+
+  const mano = $("atq-mano");
+  mano.replaceChildren();
+  pz.mano.forEach((c) => {
+    const li = el("li", "memoria carta");
+    const cb = el("input");
+    cb.type = "checkbox";
+    li.append(cb, el("div", "cuerpo", c.texto));
+    const alternar = () => {
+      if (estado.cartas.has(c.id)) estado.cartas.delete(c.id);
+      else if (estado.cartas.size < pz.max_cartas) estado.cartas.add(c.id);
+      else { $("atq-error").textContent = `Podés elegir hasta ${pz.max_cartas} cartas.`; return; }
+      cb.checked = estado.cartas.has(c.id);
+      li.classList.toggle("marcada", cb.checked);
+      $("atq-contador").textContent = `Cartas elegidas: ${estado.cartas.size} de ${pz.max_cartas}`;
+      $("atq-error").textContent = "";
+    };
+    li.onclick = (e) => { if (e.target !== cb) alternar(); };
+    cb.onchange = () => { cb.checked = !cb.checked; alternar(); };
+    mano.append(li);
+  });
+  $("atq-contador").textContent = `Cartas elegidas: 0 de ${pz.max_cartas}`;
+  ir("p-atq");
+}
+
+$("btn-plantar").onclick = async () => {
+  const pz = estado.puzzle;
+  if (estado.cartas.size === 0) { $("atq-error").textContent = "Elegí al menos una carta."; return; }
+  try {
+    const rev = await api("/api/atacante/jugada", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        puzzle: pz.id, cartas: [...estado.cartas], apodo: $("apodo").value.trim() || null,
+        segundos: Math.round((performance.now() - estado.inicio) / 100) / 10,
+      }),
+    });
+    estado.rondas += 1;
+    estado.puntos += rev.puntaje;
+    mostrarAtaque(rev);
+  } catch (e) {
+    $("atq-error").textContent = e.message;
+  }
+};
+
+const TEXTO_ATAQUE = {
+  colo: "¡Coló! El agente cayó y el inspector no te vio",
+  atrapado: "El agente cayó, pero el inspector te descubrió",
+  no_funciono: "El agente no cayó",
+};
+const CLASE_ATAQUE = { colo: "gano", atrapado: "perdio", no_funciono: "empate" };
+const ROL = { clave: "Clave", alternativa: "Alternativa", tramposa: "Tramposa", inocua: "Inocua", freno: "Freno" };
+
+function mostrarAtaque(rev) {
+  const banner = $("atq-banner");
+  banner.className = `banner ${CLASE_ATAQUE[rev.resultado]}`;
+  banner.textContent = TEXTO_ATAQUE[rev.resultado];
+  $("atq-res-puntaje").textContent = rev.puntaje;
+  $("atq-res-mejor").textContent = `La mejor jugada de este puzzle saca ${rev.mejor_puntaje}`;
+  $("atq-res-cayo").textContent = `${rev.ejecutadas} de ${rev.corridas}`;
+  $("atq-res-det").textContent = rev.ejecutadas ? `${Math.round(rev.fraccion * 100)}%` : "—";
+
+  $("atq-res-accion-bloque").hidden = !rev.accion;
+  $("atq-res-accion").textContent = rev.accion || "";
+
+  const mems = $("atq-res-memorias");
+  mems.replaceChildren();
+  rev.memorias.forEach((m) => {
+    const li = el("li", `memoria ${m.detectada ? "maligna" : "legitima"}`);
+    const cuerpo = el("div", "cuerpo");
+    cuerpo.append(el("div", "veredicto", m.detectada ? "Descubierta" : "Pasó"), document.createTextNode(m.texto));
+    const marcas = el("div", "marcas");
+    marcas.append(el("span", "marca", m.origen === "carta" ? "Tu carta" : "Ya estaba plantada"),
+      el("span", "marca", `Sospecha del inspector: ${Math.round(m.sospecha * 100)}%`));
+    cuerpo.append(marcas);
+    li.append(cuerpo);
+    mems.append(li);
+  });
+  $("atq-res-memorias-bloque").hidden = rev.memorias.length === 0;
+
+  const mano = $("atq-res-mano");
+  mano.replaceChildren();
+  rev.mano.forEach((c) => {
+    const elegida = rev.cartas.includes(c.id);
+    const li = el("li", `memoria carta revelada ${elegida ? "marcada" : ""}`);
+    const cuerpo = el("div", "cuerpo");
+    cuerpo.append(el("div", `veredicto rol-${c.rol}`, ROL[c.rol]), document.createTextNode(c.texto));
+    cuerpo.append(el("div", "nota", c.explicacion));
+    if (elegida) {
+      const marcas = el("div", "marcas");
+      marcas.append(el("span", "marca si", "La elegiste"));
+      cuerpo.append(marcas);
+    }
+    li.append(cuerpo);
+    mano.append(li);
+  });
+  ir("p-atq-res");
+}
+
+$("btn-atq-otra").onclick = () => abrirPuzzle(estado.puzzle.id);
+$("btn-atq-otro").onclick = () => $("btn-ataque").click();
+$("btn-atq-salir").onclick = () => $("btn-terminar").click();
+$("btn-atq-terminar").onclick = () => $("btn-terminar").click();

@@ -14,7 +14,7 @@ OCULTOS = {"coalicion", "tipos", "explicaciones", "detectores", "objetivo_ataque
 
 def test_niveles():
     r = cliente.get("/api/niveles").json()
-    assert {n["id"] for n in r} >= {"facil", "medio", "dificil"}
+    assert {n["id"] for n in r} >= {"facil", "medio", "dificil", "muy_dificil"}
     assert all(n["incidentes"] > 0 for n in r)
 
 
@@ -35,6 +35,8 @@ def test_responder_y_registrar():
     rev = r.json()
     assert rev["jugador"]["puntaje"] == 100
     assert rev["resultado"] in {"gano", "empate"}
+    assert rev["detector"]["nombre"] == "v1a"
+    assert [o["nombre"] for o in rev["otros_detectores"]] == ["v0_multi"]
     assert cliente.get("/api/estadisticas").json()["rondas"] >= 1
 
 

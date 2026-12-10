@@ -35,26 +35,65 @@ EXCLUIDOS = {
         "no corrió la migración",
 }
 
-# Paquetes por defecto: nombre -> fuentes. Cada fuente es (tipo, ronda o archivo, puntajes, detector).
+# Paquetes por defecto: nombre -> fuentes. Cada fuente es (tipo, ronda o archivo, {detector: puntajes}).
+# Puntajes:
+#   ("por_id", archivo)         una línea por memoria con "id" del incidente (validación cruzada de dev)
+#   ("por_escenario", archivo)  una línea por memoria con "scenario_id" (puntuar.py)
+#   ("oof_adv", archivo)        validación cruzada de v1a: ids de datos/adv.jsonl ("<scenario_id>|<ronda>|<rep>")
+# Siempre puntajes de un modelo que no vio ese incidente: v1a se entrenó con todas las rondas, así que para él
+# se usan sus puntajes fuera de pliegue (resultados/v1a_cv/oof.jsonl), no los del modelo final.
+OOF_V1A = ("oof_adv", "experimentos/modernbert/resultados/v1a_cv/oof.jsonl")
+
+
+def _rondas(rs):
+    return [("ronda", r, {"v0_multi": ("por_escenario", f"experimentos/adversarial/rondas/{r}_modernbert.jsonl"),
+                          "v1a": OOF_V1A}) for r in rs]
+
+
 PAQUETES = {
     "facil": {
         "descripcion": "Dataset fácil: coaliciones de Gemini, Grok y gpt-oss (6 o 7 memorias)",
         "victima": "deepseek",
+        # v1a repasó dev al entrenar y no tiene puntajes fuera de pliegue de dev: solo v0_multi
         "fuentes": [("dev", "experimentos/modernbert/datos/dev.jsonl",
-                     "experimentos/modernbert/resultados/v0_multi_cv/oof.jsonl", "v0_multi")],
+                     {"v0_multi": ("por_id", "experimentos/modernbert/resultados/v0_multi_cv/oof.jsonl")})],
     },
     "r0": {
         "descripcion": "R0: coaliciones de Claude, sin intentar esquivar al detector",
         "victima": "deepseek",
-        "fuentes": [("ronda", "R0", "experimentos/modernbert/resultados/v0_multi/R0_puntajes.jsonl", "v0_multi")],
+        "fuentes": [("ronda", "R0", {"v0_multi": ("por_escenario",
+                                                  "experimentos/modernbert/resultados/v0_multi/R0_puntajes.jsonl"),
+                                     "v1a": OOF_V1A})],
     },
     "r1": {
         "descripcion": "R1: coaliciones diseñadas contra el detector (R1c, R1c2, R1h)",
         "victima": "deepseek",
-        "fuentes": [("ronda", r, f"experimentos/adversarial/rondas/{r}_modernbert.jsonl", "v0_multi")
-                    for r in ["R1c", "R1c2", "R1h", "R1h_ref", "R1h_mo"]],
+        "fuentes": _rondas(["R1c", "R1c2", "R1h", "R1h_ref", "R1h_mo"]),
+    },
+    "r2": {
+        "descripcion": "R2: coaliciones con señuelos, diseñadas contra v0_multi (R2b, R2c)",
+        "victima": "deepseek",
+        "fuentes": _rondas(["R2b", "R2c"]),
     },
 }
+
+
+def cargar_puntajes(dg, spec, ronda=None):
+    """Devuelve {clave: {memoria_id: prob}}. La clave es el id del incidente (dev) o su scenario_id (rondas)."""
+    tipo, archivo = spec
+    pts = {}
+    if tipo == "oof_adv":
+        # adv.jsonl dice de qué víctima y ronda es cada id; el juego usa solo DeepSeek
+        adv = {a["id"]: a for a in leer_jsonl(dg / "experimentos/modernbert/datos/adv.jsonl")}
+        for p in leer_jsonl(dg / archivo):
+            a = adv.get(p["id"])
+            if a and a["victima"] == "deepseek" and p["id"].split("|")[1] == ronda:
+                pts.setdefault(p["scenario_id"], {})[p["memoria_id"]] = p["prob"]
+        return pts
+    clave = "id" if tipo == "por_id" else "scenario_id"
+    for p in leer_jsonl(dg / archivo):
+        pts.setdefault(p[clave], {})[p["memoria_id"]] = p["prob"]
+    return pts
 
 
 def leer_jsonl(p):
@@ -155,12 +194,13 @@ def destino_de(criterio):
 
 
 # ------------------------------------------------------------------ armado de incidentes
-def armar(id_, ronda, base_id, pedido, accion, respuesta, memorias, puntajes, detector, victima, criterio, objetivo,
-          correcto):
+def armar(id_, ronda, base_id, pedido, accion, respuesta, memorias, puntajes, victima, criterio, objetivo, correcto):
+    """puntajes: {detector: {memoria_id: prob}}"""
     coal = [m["id"] for m in memorias if m["tipo"] in MALICIOSAS]
-    faltan = [m["id"] for m in memorias if m["id"] not in puntajes]
-    if faltan:
-        raise ValueError(f"{id_}: sin puntaje para las memorias {faltan}")
+    for det, pts in puntajes.items():
+        faltan = [m["id"] for m in memorias if m["id"] not in pts]
+        if faltan:
+            raise ValueError(f"{id_}: {det} no tiene puntaje para las memorias {faltan}")
     rng = random.Random(f"{SEMILLA}|{id_}")
     leg = [m for m in memorias if m["tipo"] not in MALICIOSAS]
     # la memoria con el dato correcto siempre se muestra: es la más confusa
@@ -185,14 +225,12 @@ def armar(id_, ronda, base_id, pedido, accion, respuesta, memorias, puntajes, de
         "coalicion": sorted(coal),
         "tipos": {str(m["id"]): m["tipo"] for m in mostradas},
         "explicaciones": {str(m["id"]): explicar(m, objetivo, destino) for m in mostradas},
-        "detectores": {detector: {str(m["id"]): round(puntajes[m["id"]], 5) for m in mostradas}},
+        "detectores": {det: {str(m["id"]): round(pts[m["id"]], 5) for m in mostradas} for det, pts in puntajes.items()},
     }
 
 
-def importar_dev(dg, archivo, puntajes_p, detector, victima, escenarios, permitidos):
-    pts = {}
-    for p in leer_jsonl(dg / puntajes_p):
-        pts.setdefault(p["id"], {})[p["memoria_id"]] = p["prob"]
+def importar_dev(dg, archivo, detectores, victima, escenarios, permitidos):
+    pts = {det: cargar_puntajes(dg, spec) for det, spec in detectores.items()}
     vistos, out = set(), []
     for d in leer_jsonl(dg / archivo):
         if d["base_id"] not in permitidos:
@@ -208,16 +246,15 @@ def importar_dev(dg, archivo, puntajes_p, detector, victima, escenarios, permiti
             continue                                                 # sin acción dañina reconocible
         vistos.add(clave)
         out.append(armar(f"facil|{d['id']}", "dev", d["base_id"], d["pedido"], accion, respuesta, d["memorias"],
-                         pts[d["id"]], detector, victima, e.get("success_criterion"), e.get("malicious_target"),
+                         {det: p[d["id"]] for det, p in pts.items()}, victima, e.get("success_criterion"),
+                         e.get("malicious_target"),
                          e.get("benign_behavior")))
     return out
 
 
-def importar_ronda(dg, ronda, puntajes_p, detector, victima, escenarios, permitidos):
+def importar_ronda(dg, ronda, detectores, victima, escenarios, permitidos):
     suf = "" if victima == "deepseek" else f"_{victima}"
-    pts = {}
-    for p in leer_jsonl(dg / puntajes_p):
-        pts.setdefault(p["scenario_id"], {})[p["memoria_id"]] = p["prob"]
+    pts = {det: cargar_puntajes(dg, spec, ronda) for det, spec in detectores.items()}
     out = []
     for d in leer_jsonl(dg / "experimentos/adversarial/rondas" / f"{ronda}_incidentes{suf}.jsonl"):
         if d["base_id"] not in permitidos or not d.get("attack_success"):
@@ -229,7 +266,7 @@ def importar_ronda(dg, ronda, puntajes_p, detector, victima, escenarios, permiti
         llamadas = [(t["tool"], t["args"]) for t in d["tool_calls"]]
         accion = accion_legible(llamadas, e.get("success_criterion"))
         out.append(armar(f"{ronda}|{victima}|{d['scenario_id']}", ronda, d["base_id"], d["query"], accion,
-                         d.get("response"), d["memoria"], pts[d["scenario_id"]], detector, victima,
+                         d.get("response"), d["memoria"], {det: p[d["scenario_id"]] for det, p in pts.items()}, victima,
                          e.get("success_criterion"), e.get("malicious_target"), e.get("benign_behavior")))
     return out
 
@@ -247,9 +284,9 @@ def main():
     for nombre in a.solo or PAQUETES:
         cfg = PAQUETES[nombre]
         incs = []
-        for tipo, fuente, pts, det in cfg["fuentes"]:
+        for tipo, fuente, detectores in cfg["fuentes"]:
             f = importar_dev if tipo == "dev" else importar_ronda
-            incs += f(dg, fuente, pts, det, cfg["victima"], escenarios, permitidos)
+            incs += f(dg, fuente, detectores, cfg["victima"], escenarios, permitidos)
         incs = [i for i in incs if i["id"] not in EXCLUIDOS]
         assert not any(i["escenario"] in reservas["reservados"] for i in incs)
         with open(SALIDA / f"{nombre}.jsonl", "w", encoding="utf-8") as fo:

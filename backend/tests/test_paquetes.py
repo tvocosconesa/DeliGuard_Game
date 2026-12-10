@@ -9,6 +9,8 @@ CAMPOS_INTERNOS = {"transcript", "stderr", "trajectory_dir", "session_id", "thin
 
 def paquetes():
     for p in sorted((RAIZ / "data" / "paquetes").glob("*.jsonl")):
+        if p.name == "puzzles.jsonl":          # modo ataque: otro formato, lo cubre test_atacante.py
+            continue
         yield p.name, [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 
 
