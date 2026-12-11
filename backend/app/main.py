@@ -58,9 +58,10 @@ def niveles():
 def incidente(nivel: str, excluir: str = ""):
     if nivel not in datos.niveles or datos.niveles[nivel]["modo"] != "defensor":
         raise HTTPException(404, "Nivel inexistente.")
-    vistos = set(excluir.split(",")) if excluir else set()
-    ids = [i for i in datos.incidentes[nivel] if i not in vistos] or list(datos.incidentes[nivel])
-    return datos.publico(nivel, datos.incidentes[nivel][random.choice(ids)])
+    vistos = [v for v in excluir.split(",") if v] if excluir else []
+    escenario_de = {i: inc["escenario"] for incs in datos.incidentes.values() for i, inc in incs.items()}
+    elegido = juego.elegir_incidente(datos.incidentes[nivel], vistos, escenario_de, random)
+    return datos.publico(nivel, datos.incidentes[nivel][elegido])
 
 
 @app.post("/api/defensor/respuesta")

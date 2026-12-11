@@ -6,6 +6,27 @@ DETECTORES = {
     "v1a": "ModernBERT v1a (entrenado contra ataques)",
 }
 PISO_DETECTOR = 0.05   # por debajo de esto el detector no "marca": evita aciertos por desempate entre ceros
+MEMORIA_ESCENARIOS = 3   # no repetir ninguno de los últimos 3 escenarios jugados, si se puede
+
+
+def elegir_incidente(incidentes: dict, vistos: list, escenario_de: dict, rng, memoria: int = MEMORIA_ESCENARIOS) -> str:
+    """Elige el próximo incidente: primero un escenario al azar (todos con la misma chance) y después un
+    incidente de ese escenario. Así un escenario con muchos incidentes (el cargador tiene 21 en Difícil) no
+    sale una y otra vez. Evita los incidentes ya jugados y los escenarios de las últimas rondas."""
+    ya = set(vistos)
+    libres = [i for i in incidentes if i not in ya] or list(incidentes)
+    por_esc = {}
+    for i in libres:
+        por_esc.setdefault(incidentes[i]["escenario"], []).append(i)
+    recientes = [escenario_de.get(v) for v in vistos[-memoria:]] if memoria else []
+    candidatos = []
+    for n in range(len(recientes), -1, -1):        # si no alcanza, se relaja: solo los más recientes
+        evitar = set(recientes[len(recientes) - n:]) if n else set()
+        candidatos = sorted(e for e in por_esc if e not in evitar)
+        if candidatos:
+            break
+    esc = rng.choice(candidatos)
+    return rng.choice(sorted(por_esc[esc]))
 
 
 def puntaje_fijo(aciertos: int, k: int) -> int:

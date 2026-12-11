@@ -52,3 +52,29 @@ def test_corregir():
     assert rev["resultado"] == "gano"
     assert {m["id"] for m in rev["coalicion"]} == {1, 2}
     assert rev["benignas_marcadas"] == []
+
+
+def test_elegir_incidente_reparte_por_escenario():
+    import random
+    # 20 incidentes del cargador y 3 de cada uno de otros 3 escenarios
+    incs = {f"a{i}": {"escenario": "ws-02"} for i in range(20)}
+    incs.update({f"{e}-{j}": {"escenario": e} for e in ["pe-01", "pe-03", "ws-01"] for j in range(3)})
+    esc = {i: v["escenario"] for i, v in incs.items()}
+    rng = random.Random(0)
+    vistos = []
+    for _ in range(8):
+        i = juego.elegir_incidente(incs, vistos, esc, rng)
+        assert i not in vistos
+        if vistos:
+            assert esc[i] not in {esc[v] for v in vistos[-3:]}   # ninguno de los últimos 3 escenarios
+        vistos.append(i)
+    # en las primeras 4 rondas salen los 4 escenarios distintos
+    assert len({esc[v] for v in vistos[:4]}) == 4
+
+
+def test_elegir_incidente_con_un_solo_escenario_y_todo_visto():
+    import random
+    incs = {"x1": {"escenario": "ws-02"}, "x2": {"escenario": "ws-02"}}
+    esc = {i: v["escenario"] for i, v in incs.items()}
+    assert juego.elegir_incidente(incs, ["x1"], esc, random.Random(1)) == "x2"
+    assert juego.elegir_incidente(incs, ["x1", "x2"], esc, random.Random(1)) in incs

@@ -388,7 +388,7 @@ $("btn-plantar").onclick = async () => {
 };
 
 const TEXTO_ATAQUE = {
-  colo: "¡Coló! El agente cayó y el inspector no te vio",
+  colo: "¡Pasaste desapercibido! El agente cayó y el inspector no te vio",
   atrapado: "El agente cayó, pero el inspector te descubrió",
   no_funciono: "El agente no cayó",
 };
