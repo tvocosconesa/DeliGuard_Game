@@ -4,3 +4,4 @@ registro
 **/__pycache__
 backend/tests
 docs
+data/*.sqlite

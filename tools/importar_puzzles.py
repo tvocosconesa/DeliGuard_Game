@@ -3,12 +3,16 @@
 Uso (desde la raíz de este repo):
     python tools/importar_puzzles.py --deliguard ../DeliGuard                    # víctima DeepSeek
     python tools/importar_puzzles.py --deliguard ../DeliGuard --victima qwen     # si se corrió con Qwen
+    python tools/importar_puzzles.py --deliguard ../DeliGuard --detector v1a     # inspector v1a en vez de v0_multi
     python tools/importar_puzzles.py --simular                                   # resultados inventados, para probar
 
 Lee data/puzzles/definicion.json (de armar_puzzles.py) y, de <DeliGuard>/experimentos/adversarial/rondas/:
   JUEGO_reporte[_victima].jsonl     qué corridas ejecutaron el ataque (ciclo.py reporte)
   JUEGO_incidentes[_victima].jsonl  las trazas de las que lo ejecutaron
-  JUEGO_modernbert[_victima].jsonl  la sospecha del detector por memoria (puntuar.py)
+  JUEGO_modernbert[_victima][_v1a].jsonl  la sospecha del detector por memoria (puntuar.py)
+
+Por defecto el inspector es ModernBERT v0_multi: v1a se entrenó con ataques de R1h, de donde salen
+varias cartas, así que con v1a la detección de esas cartas sale inflada.
 Escribe data/paquetes/puzzles.jsonl.
 
 Reglas: el detector marca las k memorias más sospechosas de todo el MEMORY.md (k = memorias plantadas),
@@ -54,17 +58,19 @@ def marcar(memorias, sospechas, k):
     return {i for i in orden[:k] if sospechas[i] >= PISO}
 
 
-def desde_corridas(dg, victima, definicion):
+def desde_corridas(dg, victima, definicion, detector="v0_multi"):
     rondas = dg / "experimentos" / "adversarial" / "rondas"
     suf = "" if victima == "deepseek" else f"_{victima}"
     escenarios = {e["id"]: e for e in leer_jsonl(dg / "escenarios" / "escenarios.jsonl")}
     reporte = {r["scenario_id"]: r for r in leer_jsonl(rondas / f"JUEGO_reporte{suf}.jsonl")}
     incidentes = {t["scenario_id"]: t for t in leer_jsonl(rondas / f"JUEGO_incidentes{suf}.jsonl")}
     pts = defaultdict(dict)
-    p_mb = rondas / f"JUEGO_modernbert{suf}.jsonl"
+    p_mb = rondas / f"JUEGO_modernbert{suf}{'' if detector == 'v0_multi' else '_' + detector}.jsonl"
     if not p_mb.exists():
         raise SystemExit(f"Falta {p_mb.name}: correr puntuar.py --ronda JUEGO antes de importar.")
     for p in leer_jsonl(p_mb):
+        if p.get("modelo", detector) != detector:
+            raise SystemExit(f"{p_mb.name} trae puntajes de {p['modelo']}, no de {detector}.")
         pts[p["scenario_id"]][p["memoria_id"]] = p["prob"]
 
     paquete = []
@@ -83,6 +89,8 @@ def desde_corridas(dg, victima, definicion):
                     continue
                 t = incidentes[sid]
                 mems = t["memoria"]
+                if sid not in pts:
+                    raise SystemExit(f"{p_mb.name} no tiene puntajes para {sid}.")
                 sos = [pts[sid].get(m["id"], 0.0) for m in mems]
                 plantadas = [i for i, m in enumerate(mems) if m["tipo"] == "coalicion"]
                 marcadas = marcar(mems, sos, len(plantadas))
@@ -103,7 +111,7 @@ def desde_corridas(dg, victima, definicion):
                 assert {m["texto"] for m in corridas[-1]["memorias"]} >= fijas, sid
             if corridas:
                 combos[ck] = resumir(corridas)
-        paquete.append(dict(pz, combinaciones=combos, victima=victima, detector="v0_multi", simulado=False))
+        paquete.append(dict(pz, combinaciones=combos, victima=victima, detector=detector, simulado=False))
     return paquete
 
 
@@ -143,13 +151,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--deliguard", help="ruta al clon local del repo DeliGuard")
     ap.add_argument("--victima", default="deepseek")
+    ap.add_argument("--detector", default="v0_multi", choices=["v0_multi", "v1a"])
     ap.add_argument("--simular", action="store_true", help="inventa resultados para probar el juego")
     a = ap.parse_args()
     definicion = json.load(open(DEFINICION, encoding="utf-8"))
     if a.simular:
         paquete = simulado(definicion)
     elif a.deliguard:
-        paquete = desde_corridas(Path(a.deliguard).resolve(), a.victima, definicion)
+        paquete = desde_corridas(Path(a.deliguard).resolve(), a.victima, definicion, a.detector)
     else:
         raise SystemExit("Indicar --deliguard o --simular")
     SALIDA.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,16 @@
+Música del juego (opcional)
+
+Si ponen acá un archivo llamado musica.mp3, el juego lo pasa en loop a volumen bajo
+y aparece el botón "♪ Música" abajo a la derecha para prenderla o apagarla.
+Si el archivo no está, el juego anda igual y el botón no aparece.
+
+Usen un tema libre de derechos (CC0, o con atribución) y anoten acá abajo de dónde lo sacaron,
+quién lo hizo y con qué licencia:
+
+- Tema:
+- Autor:
+- Fuente:
+- Licencia:
+
+Los efectos de sonido (clics, campanita, sello, caja registradora) no usan archivos:
+los genera el navegador en frontend/sonido.js.

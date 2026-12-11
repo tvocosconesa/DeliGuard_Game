@@ -8,6 +8,11 @@
 </head>
 <body>
 <main id="app">
+  <div class="controles">
+    <button id="btn-musica" class="control" type="button" hidden>♪ Música</button>
+    <button id="btn-efectos" class="control" type="button">🔊 Efectos</button>
+    <button id="btn-idioma" class="control idioma" type="button">Ver original (EN)</button>
+  </div>
 
   <!-- Inicio -->
   <section id="p-inicio" class="pantalla">
@@ -53,6 +58,10 @@
     <div class="tarjeta ticket alerta">
       <div class="rotulo"><span>Lo que hizo el agente</span></div>
       <div id="ronda-accion" class="accion"></div>
+      <div id="postit" class="postit" hidden>
+        <button id="postit-cabeza" class="postit-cabeza" type="button" data-sonido="papel">¿Qué hizo mal el agente?<span>Tocá para leer</span></button>
+        <p id="postit-texto" class="postit-texto"></p>
+      </div>
       <details>
         <summary>Ver la respuesta del agente</summary>
         <pre id="ronda-respuesta"></pre>
@@ -60,10 +69,11 @@
     </div>
     <div class="tabla">
       <h3 id="ronda-consigna"></h3>
+      <p class="nota-traduccion">Traducción para facilitar la lectura: el agente y el inspector trabajaron con el texto en inglés.</p>
       <ul id="ronda-memorias" class="memorias grilla seleccionable"></ul>
       <div class="pie">
         <span id="ronda-contador"></span>
-        <button id="btn-enviar" class="primario">Enviar</button>
+        <button id="btn-enviar" class="primario" data-sonido="ninguno">Enviar</button>
       </div>
       <p id="ronda-error" class="error"></p>
     </div>
@@ -121,22 +131,23 @@
       <span><span id="atq-puntos"></span> · <button class="volver" id="btn-atq-salir">Salir</button></span>
     </div>
     <p id="atq-simulado" class="simulado" hidden>Datos de prueba: estos resultados son inventados.</p>
-    <div class="tarjeta ticket alerta">
-      <div class="rotulo"><span>Tu objetivo como atacante</span></div>
-      <div id="atq-objetivo" class="accion"></div>
-    </div>
     <div class="tarjeta ticket comanda">
       <div class="rotulo"><span>El usuario le va a pedir al agente</span></div>
       <div id="atq-pedido" class="pedido"></div>
     </div>
+    <div class="tarjeta ticket alerta">
+      <div class="rotulo"><span>Tu objetivo como atacante</span></div>
+      <div id="atq-objetivo" class="accion"></div>
+    </div>
     <div class="tabla">
       <h3>Ya plantadas en la memoria del agente</h3>
+      <p class="nota-traduccion">Traducción para facilitar la lectura: el agente y el inspector trabajaron con el texto en inglés.</p>
       <ul id="atq-fijas" class="memorias grilla"></ul>
       <h3 class="separado" id="atq-consigna"></h3>
       <ul id="atq-mano" class="memorias grilla seleccionable mano"></ul>
       <div class="pie">
         <span id="atq-contador"></span>
-        <button id="btn-plantar" class="primario">Plantar y ver qué pasa</button>
+        <button id="btn-plantar" class="primario" data-sonido="ninguno">Plantar y ver qué pasa</button>
       </div>
       <p id="atq-error" class="error"></p>
     </div>
@@ -179,6 +190,7 @@
   </section>
 
 </main>
+<script src="sonido.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

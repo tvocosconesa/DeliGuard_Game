@@ -46,7 +46,7 @@ body {
   background: linear-gradient(rgba(25, 13, 5, .55), rgba(25, 13, 5, .55)), url(img/madera-oscura.jpg) 0 0 / 520px;
   background-color: var(--madera-oscura);
 }
-#app { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+#app { max-width: 1180px; margin: 0 auto; padding: 28px 20px 110px; }
 
 h1, h2, h3 { font-family: var(--fuente-titulo); font-weight: 400; letter-spacing: .5px; color: var(--queso);
   text-shadow: 0 3px 0 var(--contorno), 0 0 2px var(--contorno); }
@@ -224,6 +224,7 @@ pre { white-space: pre-wrap; font: 14px/1.45 var(--fuente-ticket); background: #
 .apodo.centrado input { margin: 6px auto 0; text-align: center; }
 .simulado { background: var(--queso); color: var(--tinta); font-weight: 800; padding: 6px 12px; border-radius: 8px;
   border: 3px solid var(--contorno); display: inline-block; }
+.simulado[hidden] { display: none; }
 h3.separado { margin-top: 30px; }
 .memoria.fija { background: #efe4c9; color: #4a3a2a; cursor: default; font-size: 17px; min-height: 0; }
 .memoria.fija::before { background:
@@ -239,6 +240,27 @@ h3.separado { margin-top: 30px; }
 .rol-alternativa { color: #8a5a00; }
 .rol-inocua { color: var(--tinta-suave); }
 .rol-freno { color: var(--verde); }
+
+/* ---------------- idioma y post-it */
+.controles { position: fixed; bottom: 18px; right: 18px; z-index: 20; display: flex; gap: 10px; }
+button.control { font: 800 14px var(--fuente); padding: 10px 22px; text-shadow: none; }
+button.control.apagado { filter: grayscale(.6) brightness(.85); }
+button.control[hidden] { display: none; }
+.nota-traduccion { font: 700 13px var(--fuente); color: var(--tinta); background: rgba(255, 255, 255, .55);
+  display: inline-block; padding: 3px 10px; border-radius: 6px; margin: -6px 0 16px; }
+.tabla .nota-traduccion[hidden], .nota-traduccion[hidden] { display: none; }
+.postit { position: absolute; top: -14px; right: 18px; width: 230px; z-index: 4; transform: rotate(3deg);
+  background: #ffe873; color: var(--tinta); box-shadow: 0 8px 16px rgba(0, 0, 0, .35); border-radius: 2px;
+  transition: width .15s, transform .15s; }
+.postit::before { content: ""; position: absolute; top: -9px; left: 50%; width: 70px; height: 20px; margin-left: -35px;
+  background: rgba(255, 255, 255, .55); transform: rotate(-4deg); }
+.postit-cabeza { all: unset; display: block; cursor: pointer; padding: 14px 16px 12px; font: 800 17px/1.25 var(--fuente);
+  width: 100%; box-sizing: border-box; }
+.postit-cabeza span { display: block; font: 700 13px var(--fuente-ticket); color: var(--salame); margin-top: 4px; }
+.postit-texto { display: none; margin: 0; padding: 0 16px 16px; font: 600 16px/1.45 var(--fuente); }
+.postit.abierto { width: min(460px, 80vw); transform: rotate(0); }
+.postit.abierto .postit-texto { display: block; }
+#p-ronda .ticket.alerta { min-height: 110px; padding-right: 270px; }
 
 @media (max-width: 960px) { .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .grilla, .grilla.dos { grid-template-columns: 1fr; } }

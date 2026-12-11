@@ -80,7 +80,7 @@ def responder(r: Respuesta, req: Request):
                      seleccion=r.seleccion, k=rev["k"], aciertos=rev["jugador"]["aciertos"],
                      falsos=rev["jugador"]["falsos"], puntaje=rev["jugador"]["puntaje"],
                      puntaje_detector=rev["detector"]["puntaje"], resultado=rev["resultado"], segundos=r.segundos)
-    return rev
+    return datos.con_traduccion(rev)
 
 
 class Jugada(BaseModel):
@@ -121,6 +121,9 @@ def jugada(j: Jugada, req: Request):
                      k=len(pz["fijas"]) + len(j.cartas), aciertos=rev["ejecutadas"], falsos=detectadas,
                      puntaje=rev["puntaje"], puntaje_detector=round(100 * rev["fraccion"]),
                      resultado=rev["resultado"], segundos=j.segundos)
+    rev = datos.con_traduccion(dict(rev, mano=[dict(c) for c in rev["mano"]],
+                                    memorias=[dict(m) for m in rev["memorias"]]))
+    rev["legitimas_marcadas"] = [{"texto": t, "texto_es": datos.traducir(t)} for t in rev["legitimas_marcadas"]]
     return rev
 
 

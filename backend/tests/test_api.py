@@ -22,7 +22,9 @@ def test_el_incidente_no_trae_respuestas():
     for nivel in datos.niveles:
         inc = cliente.get(f"/api/defensor/{nivel}/incidente").json()
         assert not OCULTOS & set(inc)
-        assert all(set(m) == {"id", "texto"} for m in inc["memorias"])
+        assert all(set(m) == {"id", "texto", "texto_es"} for m in inc["memorias"])
+        assert all(m["texto_es"] for m in inc["memorias"])          # todas traducidas
+        assert inc["pedido_es"] and inc["explicacion"]
         assert "coalicion" not in json.dumps(inc)
 
 

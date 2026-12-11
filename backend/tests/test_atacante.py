@@ -50,7 +50,7 @@ def test_api_atacante(monkeypatch):
     lista = c.get("/api/atacante/puzzles").json()
     pid = lista[0]["id"]
     pub = c.get(f"/api/atacante/puzzle/{pid}").json()
-    assert all(set(x) == {"id", "texto"} for x in pub["mano"])        # sin roles antes de jugar
+    assert all(set(x) == {"id", "texto", "texto_es"} for x in pub["mano"])        # sin roles antes de jugar
     assert "combinaciones" not in pub
     r = c.post("/api/atacante/jugada", json={"puzzle": pid, "cartas": [pub["mano"][0]["id"]]})
     assert r.status_code == 200 and r.json()["resultado"] in {"colo", "atrapado", "no_funciono"}
