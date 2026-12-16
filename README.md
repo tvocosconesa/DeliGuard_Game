@@ -3,6 +3,22 @@
 Juego interactivo sobre seguridad en agentes de IA, hecho para el **AI Fest 2026** (UdeSA, Procesamiento de
 Lenguaje Natural). Acompaña al proyecto de investigación [DeliGuard](https://github.com/agusbarrena/DeliGuard).
 
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+
+![Pantalla de inicio](docs/capturas/inicio.jpg)
+
+**Competí contra nuestro detector de IA.** En el modo **defensa** buscás las memorias que plantó un atacante
+antes que el inspector (un ModernBERT); en el modo **ataque** armás vos el ataque y ves si el agente cae y si el
+inspector te descubre. Todos los casos son corridas reales de un agente LLM.
+
+| Modo defensa | Modo ataque |
+|---|---|
+| ![Modo defensa](docs/capturas/defensa.jpg) | ![Modo ataque](docs/capturas/ataque.jpg) |
+
 ## ¿De qué trata?
 
 Muchos asistentes de IA (agentes) guardan una **memoria persistente**: notas sobre el usuario que usan en
